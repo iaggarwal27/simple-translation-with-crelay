@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Translation Demo Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #0d1117;
+      color: #c9d1d9;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 300px 1fr 300px;
+      height: 100vh;
+      gap: 0;
+    }
+
+    .sidebar {
+      background: #161b22;
+      border-right: 1px solid #30363d;
+      padding: 20px;
+      overflow-y: auto;
+      height: 100vh;
+    }
+
+    .dashboard-header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #30363d;
+    }
+
+    .dashboard-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #58a6ff;
+      margin: 0 0 8px 0;
+    }
+
+    .dashboard-header p {
+      font-size: 13px;
+      color: #8b949e;
+      margin: 0;
+    }
+
+    .routing-mode {
+      display: inline-block;
+      padding: 6px 12px;
+      background: #1a2a3a;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .routing-mode.direct {
+      color: #3fb950;
+      border-color: #3fb950;
+    }
+
+    .routing-mode.flex {
+      color: #bc8cff;
+      border-color: #bc8cff;
+    }
+
+    .routing-mode-label {
+      opacity: 0.7;
+      margin-right: 4px;
+    }
+
+    .participant-section {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .participant-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .participant-section h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #58a6ff;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #30363d;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: #8b949e;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .field-value {
+      font-size: 14px;
+      color: #c9d1d9;
+      padding: 8px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 4px;
+      width: 100%;
+    }
+
+    input.field-value, select.field-value {
+      color: #c9d1d9;
+      font-family: inherit;
+    }
+
+    input.field-value:focus, select.field-value:focus {
+      outline: none;
+      border-color: #58a6ff;
+    }
+
+    select.field-value {
+      cursor: pointer;
+    }
+
+
+    .transcript-section {
+      background: #0d1117;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .transcript-header {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #58a6ff;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #30363d;
+    }
+
+    .transcript-messages {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .message {
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 6px;
+      border-left: 4px solid;
+    }
+
+    .message.user {
+      background: #0d3a1d;
+      border-left-color: #238636;
+    }
+
+    .message.llm {
+      background: #1a2a3a;
+      border-left-color: #58a6ff;
+    }
+
+    .message.agent {
+      background: #2a1a2a;
+      border-left-color: #bc8cff;
+    }
+
+    .message.system {
+      background: #2a2a1a;
+      border-left-color: #f0883e;
+    }
+
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .message-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .message.user .message-label {
+      color: #3fb950;
+    }
+
+    .message.llm .message-label {
+      color: #58a6ff;
+    }
+
+    .message.agent .message-label {
+      color: #bc8cff;
+    }
+
+    .message.system .message-label {
+      color: #f0883e;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #8b949e;
+    }
+
+    .message-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #c9d1d9;
+    }
+
+    .message-meta {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #8b949e;
+    }
+
+    .intelligence-section {
+      background: #161b22;
+      border-left: 1px solid #30363d;
+      padding: 20px;
+      overflow-y: auto;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .intelligence-header {
+      padding-bottom: 12px;
+      border-bottom: 2px solid #30363d;
+      margin-bottom: 16px;
+    }
+
+    .intelligence-header h3 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #58a6ff;
+      margin: 0 0 4px 0;
+    }
+
+    .intelligence-header p {
+      font-size: 13px;
+      color: #8b949e;
+      margin: 0;
+    }
+
+    .transcript-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .participant-transcript {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .transcript-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #30363d;
+    }
+
+    .participant-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .participant-badge.p1 {
+      background: #0d3a1d;
+      color: #3fb950;
+    }
+
+    .participant-badge.p2 {
+      background: #2a1a2a;
+      color: #bc8cff;
+    }
+
+    .language-tag {
+      font-size: 11px;
+      color: #8b949e;
+      font-family: monospace;
+    }
+
+    .transcript-content {
+      flex: 1;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #c9d1d9;
+    }
+
+    .transcript-empty {
+      color: #8b949e;
+      font-style: italic;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .transcript-utterance {
+      padding: 8px 0;
+      border-bottom: 1px solid #21262d;
+    }
+
+    .transcript-utterance:last-child {
+      border-bottom: none;
+    }
+
+    .transcript-utterance .time {
+      font-size: 10px;
+      color: #6e7681;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .transcript-utterance .speaker-badge {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .transcript-utterance .speaker-badge.human {
+      background: #1f6feb;
+      color: #fff;
+    }
+
+    .transcript-utterance .speaker-badge.agent {
+      background: #8957e5;
+      color: #fff;
+    }
+
+    .transcript-utterance .text {
+      color: #c9d1d9;
+      line-height: 1.5;
+    }
+
+    .transcript-divider {
+      height: 1px;
+      background: #30363d;
+      margin: 8px 0;
+    }
+
+    .connection-status {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .connection-status.connected {
+      background: #238636;
+      color: #fff;
+    }
+
+    .connection-status.disconnected {
+      background: #da3633;
+      color: #fff;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0d1117;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #484f58;
+    }
+  </style>
+</head>
+<body>
+  <div class="connection-status" id="connectionStatus">Connecting...</div>
+
+  <div class="container">
+    <div class="sidebar">
+      <div class="dashboard-header">
+        <h1>Translation Dashboard</h1>
+        <p>Real-time bidirectional translation</p>
+      </div>
+
+      <div class="participant-section">
+        <h2>Participant 1 (Customer)</h2>
+
+        <div class="field-group">
+          <label class="field-label">Phone Number</label>
+          <input type="text" class="field-value" id="p1-phone" placeholder="+1234567890">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Language</label>
+          <select class="field-value" id="p1-language">
+            <optgroup label="English">
+              <option value="en-US">English - United States</option>
+              <option value="en-GB">English - United Kingdom</option>
+              <option value="en-AU">English - Australia</option>
+              <option value="en-IN">English - India</option>
+            </optgroup>
+            <optgroup label="Spanish">
+              <option value="es-US">Spanish - United States</option>
+              <option value="es-ES">Spanish - Spain</option>
+            </optgroup>
+            <optgroup label="French">
+              <option value="fr-FR">French - France</option>
+              <option value="fr-CA">French - Canada</option>
+            </optgroup>
+            <optgroup label="Portuguese">
+              <option value="pt-BR">Portuguese - Brazil</option>
+              <option value="pt-PT">Portuguese - Portugal</option>
+            </optgroup>
+            <optgroup label="Dutch">
+              <option value="nl-NL">Dutch - Netherlands</option>
+              <option value="nl-BE">Dutch - Belgium</option>
+            </optgroup>
+            <optgroup label="Indian Languages">
+              <option value="hi-IN">Hindi - India</option>
+              <option value="kn-IN">Kannada - India</option>
+              <option value="ml-IN">Malayalam - India</option>
+              <option value="mr-IN">Marathi - India</option>
+              <option value="ta-IN">Tamil - India</option>
+              <option value="te-IN">Telugu - India</option>
+            </optgroup>
+            <optgroup label="Asian Languages">
+              <option value="ja-JP">Japanese - Japan</option>
+              <option value="ko-KR">Korean - Korea</option>
+              <option value="id-ID">Indonesian - Indonesia</option>
+              <option value="th-TH">Thai - Thailand</option>
+              <option value="vi-VN">Vietnamese - Vietnam</option>
+            </optgroup>
+            <optgroup label="European Languages">
+              <option value="bg-BG">Bulgarian - Bulgaria</option>
+              <option value="cs-CZ">Czech - Czech Republic</option>
+              <option value="da-DK">Danish - Denmark</option>
+              <option value="fi-FI">Finnish - Finland</option>
+              <option value="de-DE">German - Germany</option>
+              <option value="hu-HU">Hungarian - Hungary</option>
+              <option value="it-IT">Italian - Italy</option>
+              <option value="pl-PL">Polish - Poland</option>
+              <option value="ro-RO">Romanian - Romania</option>
+              <option value="ru-RU">Russian - Russia</option>
+              <option value="sv-SE">Swedish - Sweden</option>
+              <option value="tr-TR">Turkish - Turkey</option>
+              <option value="uk-UA">Ukrainian - Ukraine</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">TTS Provider</label>
+          <input type="text" class="field-value" id="p1-tts" value="ElevenLabs" readonly>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Voice ID</label>
+          <input type="text" class="field-value" id="p1-voice" placeholder="Voice ID">
+        </div>
+
+        <div class="field-group" style="margin-top: 16px;">
+          <button id="save-p1-settings" style="width: 100%; padding: 8px; background: #238636; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Save Settings</button>
+        </div>
+      </div>
+
+      <div class="participant-section">
+        <h2>Participant 2 (Agent)</h2>
+
+        <div class="field-group">
+          <label class="field-label">Phone Number</label>
+          <input type="text" class="field-value" id="p2-phone" placeholder="+1234567890">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Language</label>
+          <select class="field-value" id="p2-language">
+            <optgroup label="English">
+              <option value="en-US">English - United States</option>
+              <option value="en-GB">English - United Kingdom</option>
+              <option value="en-AU">English - Australia</option>
+              <option value="en-IN">English - India</option>
+            </optgroup>
+            <optgroup label="Spanish">
+              <option value="es-US">Spanish - United States</option>
+              <option value="es-ES">Spanish - Spain</option>
+            </optgroup>
+            <optgroup label="French">
+              <option value="fr-FR">French - France</option>
+              <option value="fr-CA">French - Canada</option>
+            </optgroup>
+            <optgroup label="Portuguese">
+              <option value="pt-BR">Portuguese - Brazil</option>
+              <option value="pt-PT">Portuguese - Portugal</option>
+            </optgroup>
+            <optgroup label="Dutch">
+              <option value="nl-NL">Dutch - Netherlands</option>
+              <option value="nl-BE">Dutch - Belgium</option>
+            </optgroup>
+            <optgroup label="Indian Languages">
+              <option value="hi-IN">Hindi - India</option>
+              <option value="kn-IN">Kannada - India</option>
+              <option value="ml-IN">Malayalam - India</option>
+              <option value="mr-IN">Marathi - India</option>
+              <option value="ta-IN">Tamil - India</option>
+              <option value="te-IN">Telugu - India</option>
+            </optgroup>
+            <optgroup label="Asian Languages">
+              <option value="ja-JP">Japanese - Japan</option>
+              <option value="ko-KR">Korean - Korea</option>
+              <option value="id-ID">Indonesian - Indonesia</option>
+              <option value="th-TH">Thai - Thailand</option>
+              <option value="vi-VN">Vietnamese - Vietnam</option>
+            </optgroup>
+            <optgroup label="European Languages">
+              <option value="bg-BG">Bulgarian - Bulgaria</option>
+              <option value="cs-CZ">Czech - Czech Republic</option>
+              <option value="da-DK">Danish - Denmark</option>
+              <option value="fi-FI">Finnish - Finland</option>
+              <option value="de-DE">German - Germany</option>
+              <option value="hu-HU">Hungarian - Hungary</option>
+              <option value="it-IT">Italian - Italy</option>
+              <option value="pl-PL">Polish - Poland</option>
+              <option value="ro-RO">Romanian - Romania</option>
+              <option value="ru-RU">Russian - Russia</option>
+              <option value="sv-SE">Swedish - Sweden</option>
+              <option value="tr-TR">Turkish - Turkey</option>
+              <option value="uk-UA">Ukrainian - Ukraine</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">TTS Provider</label>
+          <input type="text" class="field-value" id="p2-tts" value="ElevenLabs" readonly>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Voice ID</label>
+          <input type="text" class="field-value" id="p2-voice" placeholder="Voice ID">
+        </div>
+
+        <div class="field-group" style="margin-top: 16px;">
+          <button id="save-p2-settings" style="width: 100%; padding: 8px; background: #238636; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="transcript-section">
+      <div class="transcript-header">Live Transcript</div>
+      <div class="transcript-messages" id="transcript">
+        <div class="message system">
+          <div class="message-header">
+            <span class="message-label">System</span>
+            <span class="message-time" id="init-time"></span>
+          </div>
+          <div class="message-text">Waiting for call to begin...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="intelligence-section">
+      <div class="intelligence-header">
+        <h3>Conversational Intelligence</h3>
+        <p>📊 Post-Call Transcripts (Webhook-Based)</p>
+      </div>
+
+      <div class="transcript-container">
+        <div class="participant-transcript">
+          <div class="transcript-label">
+            <span class="participant-badge p1">Participant 1 (Customer)</span>
+            <span class="language-tag" id="p1-transcript-lang">EN-US</span>
+          </div>
+          <div style="font-size: 11px; color: #8b949e; margin-bottom: 8px; padding: 0 4px;">
+            Includes: Customer speech + Virtual Agent translations
+          </div>
+          <div class="transcript-content" id="p1-transcript">
+            <div class="transcript-empty">Transcript will appear after call completes...</div>
+          </div>
+        </div>
+
+        <div class="transcript-divider"></div>
+
+        <div class="participant-transcript">
+          <div class="transcript-label">
+            <span class="participant-badge p2">Participant 2 (Agent)</span>
+            <span class="language-tag" id="p2-transcript-lang">ES-US</span>
+          </div>
+          <div style="font-size: 11px; color: #8b949e; margin-bottom: 8px; padding: 0 4px;">
+            Includes: Agent speech + Virtual Agent translations
+          </div>
+          <div class="transcript-content" id="p2-transcript">
+            <div class="transcript-empty">Transcript will appear after call completes...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${wsProtocol}//${window.location.host}/dashboard-ws`);
+
+    const connectionStatus = document.getElementById('connectionStatus');
+    const transcript = document.getElementById('transcript');
+    const p1Language = document.getElementById('p1-language');
+    const p2Language = document.getElementById('p2-language');
+
+    document.getElementById('init-time').textContent = new Date().toLocaleTimeString();
+
+    function showFlashMessage(message) {
+      const flashEl = document.createElement('div');
+      flashEl.style.cssText = 'position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #238636; color: white; padding: 12px 24px; border-radius: 6px; z-index: 9999; font-size: 14px; font-weight: 600; box-shadow: 0 4px 12px rgba(35, 134, 54, 0.4);';
+      flashEl.textContent = message;
+      document.body.appendChild(flashEl);
+
+      setTimeout(() => {
+        flashEl.style.opacity = '0';
+        flashEl.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => flashEl.remove(), 300);
+      }, 2000);
+    }
+
+    // Transcript display functions
+    function updateTranscriptDisplay(participant, text, timestamp) {
+      const transcriptEl = document.getElementById(participant === 1 ? 'p1-transcript' : 'p2-transcript');
+
+      // Remove empty state if present
+      const emptyState = transcriptEl.querySelector('.transcript-empty');
+      if (emptyState) {
+        emptyState.remove();
+      }
+
+      // Add new utterance
+      const utteranceEl = document.createElement('div');
+      utteranceEl.className = 'transcript-utterance';
+      utteranceEl.innerHTML = `
+        <div class="time">${new Date(timestamp).toLocaleTimeString()}</div>
+        <div class="text">${text}</div>
+      `;
+
+      transcriptEl.appendChild(utteranceEl);
+
+      // Auto-scroll to bottom
+      transcriptEl.scrollTop = transcriptEl.scrollHeight;
+    }
+
+    function updateTranscriptLanguage(participant, language) {
+      const langTag = document.getElementById(participant === 1 ? 'p1-transcript-lang' : 'p2-transcript-lang');
+      if (langTag) {
+        langTag.textContent = language.toUpperCase();
+      }
+    }
+
+    ws.onopen = () => {
+      console.log('Dashboard WebSocket connected');
+      connectionStatus.textContent = 'Connected';
+      connectionStatus.className = 'connection-status connected';
+    };
+
+    ws.onclose = () => {
+      console.log('Dashboard WebSocket disconnected');
+      connectionStatus.textContent = 'Disconnected';
+      connectionStatus.className = 'connection-status disconnected';
+    };
+
+    ws.onerror = (error) => {
+      console.error('Dashboard WebSocket error:', error);
+    };
+
+    ws.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+      console.log('Received:', message);
+
+      if (message.event === 'participant-update') {
+        updateParticipant(message.data);
+      } else if (message.event === 'translation-message') {
+        addTranscriptMessage(message.data);
+      } else if (message.event === 'intelligence-transcript') {
+        handleIntelligenceTranscript(message.data);
+      }
+    };
+
+    function updateParticipant(data) {
+      const { participant, phone, language, ttsProvider, voice } = data;
+      const prefix = participant === 1 ? 'p1' : 'p2';
+
+      document.getElementById(`${prefix}-phone`).value = phone || 'Not connected';
+      document.getElementById(`${prefix}-language`).value = language || 'en';
+      document.getElementById(`${prefix}-tts`).value = ttsProvider || 'ElevenLabs';
+      document.getElementById(`${prefix}-voice`).value = voice || '';
+
+      // Update transcript language tag
+      if (language) {
+        updateTranscriptLanguage(participant, language);
+      }
+    }
+
+    function addTranscriptMessage(data) {
+      const { type, participant, text, originalLanguage, targetLanguage, latency, timestamp } = data;
+
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${type}`;
+
+      const time = new Date(timestamp).toLocaleTimeString();
+
+      let label = '';
+      if (type === 'user') {
+        label = `Participant ${participant} (${originalLanguage?.toUpperCase()})`;
+      } else if (type === 'agent') {
+        label = `Participant ${participant} (${originalLanguage?.toUpperCase()})`;
+      } else if (type === 'llm') {
+        label = `Translation ${originalLanguage?.toUpperCase()} → ${targetLanguage?.toUpperCase()}`;
+      } else {
+        label = 'System';
+      }
+
+      let metaInfo = '';
+      if (latency) {
+        metaInfo = `<div class="message-meta">Latency: ${latency}ms</div>`;
+      }
+
+      messageDiv.innerHTML = `
+        <div class="message-header">
+          <span class="message-label">${label}</span>
+          <span class="message-time">${time}</span>
+        </div>
+        <div class="message-text">${text}</div>
+        ${metaInfo}
+      `;
+
+      transcript.appendChild(messageDiv);
+      transcript.scrollTop = transcript.scrollHeight;
+
+      // Also update intelligence transcript panel for original speech
+      if (type === 'user' && participant === 1) {
+        // Participant 1 spoke (customer)
+        updateTranscriptDisplay(1, text, timestamp);
+      } else if (type === 'agent' && participant === 2) {
+        // Participant 2 spoke (agent)
+        updateTranscriptDisplay(2, text, timestamp);
+      }
+    }
+
+    function handleIntelligenceTranscript(data) {
+      const { participant, transcript } = data;
+
+      console.log(`Intelligence transcript received for P${participant}:`, transcript);
+
+      // Clear existing transcript
+      const transcriptEl = document.getElementById(
+        participant === 1 ? 'p1-transcript' : 'p2-transcript'
+      );
+      transcriptEl.innerHTML = '';
+
+      // Display all sentences from Intelligence Service (includes human + virtual agent)
+      if (transcript && transcript.length > 0) {
+        transcript.forEach((sentence, idx) => {
+          // Log each sentence for debugging
+          console.log(`  Sentence ${idx}:`, sentence);
+
+          // Create utterance element with speaker info
+          const utteranceEl = document.createElement('div');
+          utteranceEl.className = 'transcript-utterance';
+
+          // Determine speaker type and label
+          // channel can be: 'customer', 'agent', 0, 1, etc.
+          const isVirtualAgent = sentence.channel === 'agent' || sentence.channel === 1;
+          const speakerLabel = isVirtualAgent ? 'Virtual Agent' : 'Human';
+          const speakerClass = isVirtualAgent ? 'agent' : 'human';
+
+          utteranceEl.innerHTML = `
+            <div class="time">
+              ${sentence.start ? new Date(sentence.start * 1000).toLocaleTimeString() : new Date().toLocaleTimeString()}
+              <span class="speaker-badge ${speakerClass}">${speakerLabel}</span>
+            </div>
+            <div class="text">${sentence.text}</div>
+          `;
+
+          transcriptEl.appendChild(utteranceEl);
+        });
+
+        // Auto-scroll to bottom
+        transcriptEl.scrollTop = transcriptEl.scrollHeight;
+      } else {
+        // No transcript data
+        transcriptEl.innerHTML = '<div class="transcript-empty">No transcript available</div>';
+      }
+    }
+
+    p1Language.addEventListener('change', (e) => {
+      const newLanguage = e.target.value;
+      console.log(`Changing Participant 1 language to: ${newLanguage}`);
+      updateTranscriptLanguage(1, newLanguage);
+      ws.send(JSON.stringify({
+        action: 'change-language',
+        participant: 1,
+        newLanguage: newLanguage
+      }));
+    });
+
+    p2Language.addEventListener('change', (e) => {
+      const newLanguage = e.target.value;
+      console.log(`Changing Participant 2 language to: ${newLanguage}`);
+      updateTranscriptLanguage(2, newLanguage);
+      ws.send(JSON.stringify({
+        action: 'change-language',
+        participant: 2,
+        newLanguage: newLanguage
+      }));
+    });
+
+    document.getElementById('save-p1-settings').addEventListener('click', () => {
+      const phone = document.getElementById('p1-phone').value;
+      const language = document.getElementById('p1-language').value;
+      const voice = document.getElementById('p1-voice').value;
+
+      console.log('Saving Participant 1 settings:', { phone, language, voice });
+
+      ws.send(JSON.stringify({
+        action: 'update-participant-settings',
+        participant: 1,
+        phone,
+        language,
+        voice
+      }));
+
+      showFlashMessage('✓ Participant 1 settings saved');
+    });
+
+    document.getElementById('save-p2-settings').addEventListener('click', () => {
+      const phone = document.getElementById('p2-phone').value;
+      const language = document.getElementById('p2-language').value;
+      const voice = document.getElementById('p2-voice').value;
+
+      console.log('Saving Participant 2 settings:', { phone, language, voice });
+
+      ws.send(JSON.stringify({
+        action: 'update-participant-settings',
+        participant: 2,
+        phone,
+        language,
+        voice
+      }));
+
+      showFlashMessage('✓ Participant 2 settings saved');
+    });
+
+    // Load initial phone numbers and routing mode from .env if available
+    fetch('/api/config')
+      .then(res => res.json())
+      .then(config => {
+        if (config.customerPhone) {
+          document.getElementById('p1-phone').value = config.customerPhone;
+        }
+        if (config.agentPhone) {
+          document.getElementById('p2-phone').value = config.agentPhone;
+        }
+        if (config.customerLanguage) {
+          document.getElementById('p1-language').value = config.customerLanguage;
+        }
+        if (config.agentLanguage) {
+          document.getElementById('p2-language').value = config.agentLanguage;
+        }
+        if (config.voiceId) {
+          document.getElementById('p1-voice').value = config.voiceId;
+          document.getElementById('p2-voice').value = config.voiceId;
+        }
+      })
+      .catch(err => console.error('Failed to load config:', err));
+  </script>
+</body>
+</html>
