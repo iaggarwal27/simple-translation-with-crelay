@@ -211,7 +211,7 @@ fastify.register(async function (fastify) {
 
             broadcastToDashboard('translation-message', {
               type: 'llm',
-              participant: 1,
+              participant: 2, // Translation goes TO participant 2 (agent)
               text: result.translatedText,
               originalLanguage: session.language,
               targetLanguage: linkedSession.language,
@@ -312,7 +312,7 @@ fastify.register(async function (fastify) {
 
             broadcastToDashboard('translation-message', {
               type: 'llm',
-              participant: 2,
+              participant: 1, // Translation goes TO participant 1 (customer)
               text: result.translatedText,
               originalLanguage: session.language,
               targetLanguage: linkedSession.language,

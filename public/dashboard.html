@@ -366,6 +366,24 @@
       color: #fff;
     }
 
+    .transcript-utterance .speaker-label {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .transcript-utterance .speaker-label.speaker-human {
+      background: #1f6feb;
+      color: #fff;
+    }
+
+    .transcript-utterance .speaker-label.speaker-virtual {
+      background: #8957e5;
+      color: #fff;
+    }
+
     .transcript-utterance .text {
       color: #c9d1d9;
       line-height: 1.5;
@@ -666,7 +684,7 @@
     }
 
     // Transcript display functions
-    function updateTranscriptDisplay(participant, text, timestamp) {
+    function updateTranscriptDisplay(participant, text, timestamp, speakerType = 'human') {
       const transcriptEl = document.getElementById(participant === 1 ? 'p1-transcript' : 'p2-transcript');
 
       // Remove empty state if present
@@ -675,11 +693,15 @@
         emptyState.remove();
       }
 
-      // Add new utterance
+      // Add new utterance with speaker type
       const utteranceEl = document.createElement('div');
       utteranceEl.className = 'transcript-utterance';
+
+      const speakerLabel = speakerType === 'human' ? '🔵 Human' : '🟣 Virtual Agent';
+      const speakerClass = speakerType === 'human' ? 'speaker-human' : 'speaker-virtual';
+
       utteranceEl.innerHTML = `
-        <div class="time">${new Date(timestamp).toLocaleTimeString()}</div>
+        <div class="time">${new Date(timestamp).toLocaleTimeString()} <span class="speaker-label ${speakerClass}">${speakerLabel}</span></div>
         <div class="text">${text}</div>
       `;
 
@@ -776,13 +798,20 @@
       transcript.appendChild(messageDiv);
       transcript.scrollTop = transcript.scrollHeight;
 
-      // Also update intelligence transcript panel for original speech
+      // Also update intelligence transcript panel
+      // Show both original speech AND translations for each participant
       if (type === 'user' && participant === 1) {
-        // Participant 1 spoke (customer)
-        updateTranscriptDisplay(1, text, timestamp);
+        // Participant 1 spoke (customer) - show as Human
+        updateTranscriptDisplay(1, text, timestamp, 'human');
       } else if (type === 'agent' && participant === 2) {
-        // Participant 2 spoke (agent)
-        updateTranscriptDisplay(2, text, timestamp);
+        // Participant 2 spoke (agent) - show as Human
+        updateTranscriptDisplay(2, text, timestamp, 'human');
+      } else if (type === 'llm' && participant === 1) {
+        // Translation played to Participant 1 (agent's speech translated) - show as Virtual Agent
+        updateTranscriptDisplay(1, text, timestamp, 'virtual-agent');
+      } else if (type === 'llm' && participant === 2) {
+        // Translation played to Participant 2 (customer's speech translated) - show as Virtual Agent
+        updateTranscriptDisplay(2, text, timestamp, 'virtual-agent');
       }
     }
 

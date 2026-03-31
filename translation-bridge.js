@@ -33,14 +33,14 @@ Input will be transcribed speech (may contain errors). Translate it literally.`;
 
     try {
       const response = await this.openai.chat.completions.create({
-        model: 'gpt-4',
+        model: 'gpt-4o-mini',  // Faster model than gpt-4
         messages: messages
       });
 
-      const message = response.choices[0].message;
+      const translatedText = response.choices[0].message.content;
 
       return {
-        translatedText: message.content,
+        translatedText: translatedText,
         toolCalls: null,
         toolResults: null
       };

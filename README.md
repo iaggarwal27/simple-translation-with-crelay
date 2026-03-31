@@ -1,160 +1,161 @@
-# Real-Time Translation Call Bridge
+# Real-Time Translation Call Bridge 🌐
 
-A Twilio-powered real-time translation system that enables seamless multilingual conversations between two participants using ConversationRelay, OpenAI GPT-4, and ElevenLabs TTS.
+**A lightweight demo application** showcasing real-time translation between two participants using Twilio ConversationRelay, OpenAI GPT-4o-mini, and ElevenLabs TTS.
 
-## Features
+Perfect for demonstrating multilingual customer service, medical interpretation, or any scenario requiring instant language translation over phone calls.
 
-- **Real-Time Translation**: Instant translation between English, Spanish, and 30+ other languages
-- **Pure Translation Mode**: Direct word-for-word translation without AI assistance
-- **Dual Participant Support**: Separate ConversationRelay sessions for customer and agent
-- **Live Dashboard**: Real-time monitoring with participant controls and translation feed
-- **Conversational Intelligence**: Post-call transcript analysis with speaker separation
-- **Voice Synthesis**: Natural-sounding speech with ElevenLabs Turbo v2.5
-- **Webhook Integration**: Automated transcript retrieval via Intelligence Service
+---
 
-## Dashboard Preview
+## 📸 Dashboard Preview
 
 ![Translation Dashboard](screenshots/dashboard-live.png)
 
-The dashboard provides real-time monitoring with three main panels:
+**Three-panel dashboard:**
+- **Left**: Configure participant settings (phone, language, voice)
+- **Middle**: Live translation feed with latency metrics
+- **Right**: Post-call transcripts with speaker separation
 
-- **Left Panel**: Configure participant settings (phone numbers, language selection, TTS provider, voice ID)
-- **Middle Panel**: Live translation feed showing real-time message flow with latency metrics
-- **Right Panel**: Post-call transcripts from Intelligence Service with speaker separation (Human vs Virtual Agent)
+---
 
-## Architecture
+## ✨ Features
 
-```
-Customer (Participant 1)          Agent (Participant 2)
-       ↓                                  ↓
-ConversationRelay 1              ConversationRelay 2
-       ↓                                  ↓
-  Deepgram STT                       Deepgram STT
-       ↓                                  ↓
-    ┌──────────────────────────────────────┐
-    │    Translation Bridge (GPT-4)        │
-    └──────────────────────────────────────┘
-       ↓                                  ↓
-  ElevenLabs TTS                     ElevenLabs TTS
-       ↓                                  ↓
-Translated Audio                   Translated Audio
-```
+- ⚡ **Real-time translation** between 30+ languages
+- 🎯 **Pure translation mode** - word-for-word, no AI assistance
+- 🎙️ **Natural TTS** with ElevenLabs voices
+- 📊 **Live monitoring** dashboard with WebSocket updates
+- 📝 **Post-call transcripts** via Twilio Intelligence Service
+- 🔄 **Dual sessions** - separate ConversationRelay for each participant
 
-## Tech Stack
+---
 
-- **Backend**: Node.js, Fastify
-- **Translation**: OpenAI GPT-4
-- **Voice**: Twilio ConversationRelay, Deepgram, ElevenLabs
-- **Intelligence**: Twilio Conversational Intelligence Service
-- **Frontend**: Vanilla JavaScript, WebSockets
+## 🚀 Quick Start
 
-## Setup
-
-### Prerequisites
-
-- Node.js 18+
-- Twilio account with ConversationRelay enabled
-- OpenAI API key
-- ElevenLabs API key (voice ID)
-- Ngrok or public URL for webhooks
-
-### Installation
+### 1. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### Configuration
+### 2. Configure Environment
 
 Create a `.env` file:
 
 ```env
-# Server
-PORT=3001
-
-# OpenAI
-OPENAI_API_KEY=your_openai_key
-
-# ElevenLabs Voice
-ELEVENLABS_VOICE_ID=your_voice_id
-
 # Twilio
-TWILIO_ACCOUNT_SID=your_account_sid
+TWILIO_ACCOUNT_SID=ACxxxxx
 TWILIO_AUTH_TOKEN=your_auth_token
-TWILIO_PHONE_NUMBER=your_twilio_number
+TWILIO_PHONE_NUMBER=+18667052903
+INTELLIGENCE_SERVICE_SID=GAxxxxx
 
 # Participants
-CUSTOMER_PHONE_NUMBER=+1234567890
-AGENT_PHONE_NUMBER=+1234567890
+CUSTOMER_PHONE_NUMBER=+15556667584
+AGENT_PHONE_NUMBER=+14128991883
 
-# Ngrok
+# OpenAI (for translation)
+OPENAI_API_KEY=sk-xxxxx
+
+# ElevenLabs (for TTS)
+ELEVENLABS_VOICE_ID=your-voice-id-turbo_v2_5
+
+# Public URL (ngrok)
 NGROK_URL=https://your-subdomain.ngrok.io
-
-# Conversational Intelligence
-INTELLIGENCE_SERVICE_SID=your_service_sid
 ```
 
-### Running
+### 3. Start the Server
 
 ```bash
-# Start the server
 node server.js
+```
 
-# Start ngrok (separate terminal)
+### 4. Start ngrok
+
+```bash
 ngrok http 3001 --domain=your-subdomain.ngrok.io
 ```
 
-### Twilio Configuration
+### 5. Configure Twilio Webhook
 
-1. **Configure Webhook**: Set incoming call webhook to `https://your-domain.ngrok.io/incoming-call`
-2. **Intelligence Service**: Configure webhook URL `https://your-domain.ngrok.io/intelligence-webhook` for `transcript.completed` events
-
-## Usage
-
-### Making a Call
-
-1. Customer calls your Twilio number
-2. System automatically dials agent
-3. Real-time translation begins
-4. Monitor via dashboard at `http://localhost:3001/dashboard`
-
-### Dashboard Features
-
-- **Left Panel**: Participant settings (phone, language, voice)
-- **Middle Panel**: Live translation feed
-- **Right Panel**: Post-call transcripts from Intelligence Service
-
-### Supported Languages
-
-English, Spanish, French, Portuguese, Dutch, Hindi, Japanese, Korean, Indonesian, Thai, Vietnamese, Bulgarian, Czech, Danish, Finnish, German, Hungarian, Italian, Polish, Romanian, Russian, Swedish, Turkish, Ukrainian
-
-## API Endpoints
-
-- `GET /` - Health check
-- `POST /incoming-call` - Twilio webhook for incoming calls
-- `GET /ws-participant1` - WebSocket for customer session
-- `GET /ws-participant2` - WebSocket for agent session
-- `GET /dashboard-ws` - WebSocket for dashboard updates
-- `POST /intelligence-webhook` - Intelligence Service webhook
-- `GET /dashboard` - Dashboard UI
-- `GET /api/config` - Current configuration
-
-## Project Structure
+In [Twilio Console](https://console.twilio.com/us1/develop/phone-numbers/manage/incoming), set your phone number's webhook:
 
 ```
-├── server.js                    # Main server and routing
-├── translation-bridge.js        # GPT-4 translation logic
+Voice Webhook: https://your-subdomain.ngrok.io/incoming-call
+Method: POST
+```
+
+### 6. Test It!
+
+1. Open dashboard: `http://localhost:3001/dashboard`
+2. Call your Twilio number from the customer phone
+3. Agent phone rings automatically
+4. Speak in your language - hear instant translation!
+
+---
+
+## 🏗️ Architecture
+
+```
+Customer (English)                    Agent (Spanish)
+       ↓                                    ↓
+ConversationRelay                    ConversationRelay
+       ↓                                    ↓
+  Deepgram STT                         Deepgram STT
+       ↓                                    ↓
+    ┌────────────────────────────────────────┐
+    │   Translation Bridge (GPT-4o-mini)     │
+    └────────────────────────────────────────┘
+       ↓                                    ↓
+  ElevenLabs TTS                       ElevenLabs TTS
+       ↓                                    ↓
+"Hola, buenos días"                "Hello, good morning"
+```
+
+---
+
+## 🌍 Supported Languages
+
+English, Spanish, French, Portuguese, Dutch, Hindi, Japanese, Korean, Indonesian, Thai, Vietnamese, Bulgarian, Czech, Danish, Finnish, German, Hungarian, Italian, Polish, Romanian, Russian, Swedish, Turkish, Ukrainian, and more.
+
+---
+
+## 📁 Project Structure
+
+```
+├── server.js                    # Main Fastify server
+├── translation-bridge.js        # GPT-4o-mini translation
 ├── intelligence-manager.js      # Transcript management
 ├── public/
-│   └── dashboard.html          # Real-time dashboard
+│   └── dashboard.html          # Real-time dashboard UI
 ├── package.json
-└── .env
+└── .env                        # Configuration (not in git)
 ```
 
-## License
+---
+
+## 🔧 Tech Stack
+
+- **Backend**: Node.js, Fastify, WebSockets
+- **Translation**: OpenAI GPT-4o-mini
+- **Voice**: Twilio ConversationRelay, Deepgram STT, ElevenLabs TTS
+- **Intelligence**: Twilio Conversational Intelligence Service
+
+---
+
+## 📝 Notes
+
+- This is a **demo application** for showcasing translation capabilities
+- Uses `gpt-4o-mini` for fast, cost-effective translation
+- Participant phone numbers configured in `.env` file
+- Intelligence Service provides post-call transcripts
+- Dashboard updates in real-time via WebSockets
+
+---
+
+## 📄 License
 
 MIT
 
-## Credits
+---
 
-Built with Twilio ConversationRelay, OpenAI GPT-4, and ElevenLabs.
+## 🙏 Credits
+
+Built with [Twilio ConversationRelay](https://www.twilio.com/docs/voice/conversationrelay), [OpenAI GPT-4o-mini](https://platform.openai.com/docs/models), and [ElevenLabs](https://elevenlabs.io/).
